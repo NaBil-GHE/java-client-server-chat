@@ -14,6 +14,8 @@ public class ChatView extends JFrame {
     private JTextArea onlineUsersArea;
     private JComboBox<String> typeMsgSend;
     private JComboBox<String> userSelectionBox;
+    private JList<String> groupUsersList;
+    private JScrollPane groupUsersScrollPane;
 
     public ChatView(ChatClient client) {
         this.chatClient = client;
@@ -93,7 +95,6 @@ public class ChatView extends JFrame {
         bottomPanel.setBackground(backgroundColor);
         bottomPanel.setBorder(new EmptyBorder(5, 10, 10, 10));
 
-        
         JPanel topBottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         topBottomPanel.setBackground(backgroundColor);
 
@@ -104,6 +105,7 @@ public class ChatView extends JFrame {
         typeMsgSend = new JComboBox<>();
         typeMsgSend.addItem("Broadcast");
         typeMsgSend.addItem("Private");
+        typeMsgSend.addItem("Group");
         typeMsgSend.setBackground(chatBgColor);
         typeMsgSend.setForeground(textColor);
         typeMsgSend.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -116,12 +118,24 @@ public class ChatView extends JFrame {
         userSelectionBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         userSelectionBox.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
         userSelectionBox.setPreferredSize(new Dimension(150, 30));
-        userSelectionBox.setVisible(false); 
-        
+        userSelectionBox.setVisible(false);
+
+        // JList لاختيار عدة مستخدمين (للمجموعة)
+        groupUsersList = new JList<>();
+        groupUsersList.setBackground(chatBgColor);
+        groupUsersList.setForeground(textColor);
+        groupUsersList.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        groupUsersList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+
+        groupUsersScrollPane = new JScrollPane(groupUsersList);
+        groupUsersScrollPane.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
+        groupUsersScrollPane.setPreferredSize(new Dimension(200, 80));
+        groupUsersScrollPane.setVisible(false);
+
         typeMsgSend.addActionListener(e -> {
             String selected = (String) typeMsgSend.getSelectedItem();
             if (selected.equals("Private")) {
-                
+                // إظهار ComboBox لمستخدم واحد
                 userSelectionBox.removeAllItems();
                 for (String user : chatClient.getUserOnline()) {
                     if (!user.equals(chatClient.getUsername())) {
@@ -129,8 +143,22 @@ public class ChatView extends JFrame {
                     }
                 }
                 userSelectionBox.setVisible(true);
-            } else {
+                groupUsersScrollPane.setVisible(false);
+            } else if (selected.equals("Group")) {
+                // إظهار JList لعدة مستخدمين
+                DefaultListModel<String> listModel = new DefaultListModel<>();
+                for (String user : chatClient.getUserOnline()) {
+                    if (!user.equals(chatClient.getUsername())) {
+                        listModel.addElement(user);
+                    }
+                }
+                groupUsersList.setModel(listModel);
+                groupUsersScrollPane.setVisible(true);
                 userSelectionBox.setVisible(false);
+            } else {
+                // Broadcast - إخفاء الكل
+                userSelectionBox.setVisible(false);
+                groupUsersScrollPane.setVisible(false);
             }
             topBottomPanel.revalidate();
             topBottomPanel.repaint();
@@ -139,8 +167,8 @@ public class ChatView extends JFrame {
         topBottomPanel.add(typeLabel);
         topBottomPanel.add(typeMsgSend);
         topBottomPanel.add(userSelectionBox);
+        topBottomPanel.add(groupUsersScrollPane);
 
-        // Panel لحقل الإدخال وزر الإرسال
         JPanel inputPanel = new JPanel(new BorderLayout(10, 0));
         inputPanel.setBackground(backgroundColor);
 
@@ -200,10 +228,10 @@ public class ChatView extends JFrame {
             String messageType = (String) typeMsgSend.getSelectedItem();
 
             if (messageType.equals("Broadcast")) {
-                
+                // إرسال للجميع
                 chatClient.broadcastMessage(message);
             } else if (messageType.equals("Private")) {
-                
+                // إرسال لمستخدم واحد
                 String selectedUser = (String) userSelectionBox.getSelectedItem();
                 if (selectedUser != null && !selectedUser.isEmpty()) {
                     chatClient.sendMessage(message, selectedUser);
@@ -211,6 +239,23 @@ public class ChatView extends JFrame {
                     JOptionPane.showMessageDialog(this,
                             "Please select a user to send private message!",
                             "No User Selected",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            } else if (messageType.equals("Group")) {
+                
+                java.util.List<String> selectedUsers = groupUsersList.getSelectedValuesList();
+                if (selectedUsers != null && !selectedUsers.isEmpty()) {
+                    String[] usersArray = selectedUsers.toArray(new String[0]);
+                    chatClient.sendMessageUserSelection(message, usersArray);
+
+                    
+                    String recipients = String.join(", ", selectedUsers);
+                    appendMessage("Me (to " + recipients + "): " + message);
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "Please select at least one user for group message!",
+                            "No Users Selected",
                             JOptionPane.WARNING_MESSAGE);
                     return;
                 }

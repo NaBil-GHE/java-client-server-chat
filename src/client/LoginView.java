@@ -10,7 +10,22 @@ public class LoginView extends JFrame {
     private JTextField usernameField;
     private JButton loginButton;
     private JLabel welcomeLabel;
+    private JLabel randomUserLabel;
+    private JButton randomUserButton;
     
+
+
+
+
+    public String getRandomUser() {
+        String valuerPosible  = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 5; i++) {
+            int index = (int) (Math.random() * valuerPosible.length());
+            sb.append(valuerPosible.charAt(index));
+        }
+        return sb.toString();
+    }
 
     public LoginView() {
         setTitle("Login");
@@ -18,7 +33,7 @@ public class LoginView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-
+        
 
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
@@ -46,6 +61,20 @@ public class LoginView extends JFrame {
         gbc.anchor = GridBagConstraints.CENTER;
         loginButton = new JButton("Login for Chat");
         panel.add(loginButton, gbc);
+
+
+        
+        gbc.gridy = 4;
+        randomUserButton = new JButton("Generate Random Username");
+        panel.add(randomUserButton, gbc);
+        randomUserButton.addActionListener(e -> {
+            String randomUsername = getRandomUser();
+            usernameField.setText(randomUsername);
+        });
+        
+
+
+        
 
 
         add(panel, BorderLayout.CENTER);

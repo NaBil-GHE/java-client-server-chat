@@ -53,6 +53,15 @@ public class ClientHandler extends Thread {
                             sendMessage(actualMessage, recipient.trim());
                         }
                     }
+                } else if (message.contains("+")) 
+                {
+                    message = message.replace("+", ",");
+                    String msgSend = message.substring(0, message.indexOf("(to:")).trim();
+                    String recipientPart = message.substring(message.indexOf("(to:") + 5, message.length() - 1).trim();
+                    String[] recipients = recipientPart.split(",");
+                    for (String recipient : recipients) {
+                        sendMessage(msgSend, recipient.trim());
+                    }
                 } else {
                     broadcastMessage(message);
                 }
