@@ -57,7 +57,7 @@ public class ChatClient {
     public void sendMessageUserSelection(String message, String toUser[]) {
         String msg = username + ": " + message + " (to: ";
         for (String user : toUser) {
-            msg += user + "+";
+            msg += user + ",";
         }
         out.println(msg.substring(0, msg.length() - 1) + ")");
         out.flush();
