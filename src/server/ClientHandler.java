@@ -40,6 +40,19 @@ public class ClientHandler extends Thread {
 
                 if (message.equals("/users")) {
                     sendUserList();
+                } else if (message.contains("(to:")) {
+                    int toIndex = message.indexOf("(to:");
+                    String actualMessage = message.substring(0, toIndex).trim();
+                    String recipientPart = message.substring(toIndex + 5, message.length() - 1).trim();
+
+                    if (recipientPart.equals("all")) {
+                        broadcastMessage(actualMessage);
+                    } else {
+                        String[] recipients = recipientPart.split(",");
+                        for (String recipient : recipients) {
+                            sendMessage(actualMessage, recipient.trim());
+                        }
+                    }
                 } else {
                     broadcastMessage(message);
                 }
@@ -57,6 +70,17 @@ public class ClientHandler extends Thread {
             for (ClientHandler clientHandler : client) {
                 if (clientHandler != this) {
                     clientHandler.out.println(message);
+                }
+            }
+        }
+    }
+
+    private void sendMessage(String message, String recipient) {
+        synchronized (this.client) {
+            for (ClientHandler clientHandler : client) {
+                if (clientHandler.username.equals(recipient)) {
+                    clientHandler.out.println(message);
+                    break;
                 }
             }
         }
