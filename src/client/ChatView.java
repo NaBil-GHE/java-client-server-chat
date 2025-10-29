@@ -12,6 +12,7 @@ public class ChatView extends JFrame {
     private JButton sendButton;
     private JButton usersButton;
     private JTextArea onlineUsersArea;
+    private JComboBox<String> typeMsgSend;
 
     public ChatView(ChatClient client) {
         this.chatClient = client;
@@ -50,7 +51,7 @@ public class ChatView extends JFrame {
         JScrollPane usersScrollPane = new JScrollPane(onlineUsersArea);
         usersScrollPane.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
 
-        usersButton = new JButton("🔄 Refresh");
+        usersButton = new JButton("Refresh");
         usersButton.setBackground(primaryColor);
         usersButton.setForeground(Color.BLACK);
         usersButton.setFont(new Font("Segoe UI", Font.BOLD, 12));
@@ -67,7 +68,7 @@ public class ChatView extends JFrame {
         centerPanel.setBackground(backgroundColor);
         centerPanel.setBorder(new EmptyBorder(10, 5, 10, 5));
 
-        JLabel chatLabel = new JLabel("💬 Messages");
+        JLabel chatLabel = new JLabel("Messages");
         chatLabel.setForeground(primaryColor);
         chatLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         chatLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
@@ -102,7 +103,7 @@ public class ChatView extends JFrame {
         ));
         messageField.addActionListener(e -> sendMessage());
 
-        sendButton = new JButton("Send ➤");
+        sendButton = new JButton("Send");
         sendButton.setBackground(primaryColor);
         sendButton.setForeground(Color.BLACK);
         sendButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
@@ -126,7 +127,7 @@ public class ChatView extends JFrame {
 
     public void appendMessage(String message) {
         chatArea.append(message + "\n");
-        // التمرير للأسفل تلقائياً
+        
         chatArea.setCaretPosition(chatArea.getDocument().getLength());
     }
 

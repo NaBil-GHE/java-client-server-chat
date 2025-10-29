@@ -65,7 +65,7 @@ public class ChatClient {
             String message;
             try {
                 while ((message = in.readLine()) != null) {
-                    // معالجة رسائل قائمة المستخدمين
+                    
                     if (message.startsWith("USERS:")) {
                         String usersStr = message.substring(6);
                         onlineUsers.clear();
@@ -84,10 +84,8 @@ public class ChatClient {
                     } else {
                         
                         if (chatView != null) {
-                            final String msg = message;
-                            javax.swing.SwingUtilities.invokeLater(()
-                                    -> chatView.appendMessage(msg)
-                            );
+                            final String msg = message.replace(" (to: all)", "");
+                            javax.swing.SwingUtilities.invokeLater(() -> chatView.appendMessage(msg));
                         }
                     }
                 }
