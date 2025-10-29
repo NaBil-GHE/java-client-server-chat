@@ -13,6 +13,7 @@ public class ChatView extends JFrame {
     private JButton usersButton;
     private JTextArea onlineUsersArea;
     private JComboBox<String> typeMsgSend;
+    private JComboBox<String> userSelectionBox;
 
     public ChatView(ChatClient client) {
         this.chatClient = client;
@@ -88,9 +89,60 @@ public class ChatView extends JFrame {
         centerPanel.add(chatLabel, BorderLayout.NORTH);
         centerPanel.add(chatScrollPane, BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new BorderLayout(10, 0));
+        JPanel bottomPanel = new JPanel(new BorderLayout(10, 5));
         bottomPanel.setBackground(backgroundColor);
         bottomPanel.setBorder(new EmptyBorder(5, 10, 10, 10));
+
+        
+        JPanel topBottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        topBottomPanel.setBackground(backgroundColor);
+
+        JLabel typeLabel = new JLabel("Send to:");
+        typeLabel.setForeground(textColor);
+        typeLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        typeMsgSend = new JComboBox<>();
+        typeMsgSend.addItem("Broadcast");
+        typeMsgSend.addItem("Private");
+        typeMsgSend.setBackground(chatBgColor);
+        typeMsgSend.setForeground(textColor);
+        typeMsgSend.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        typeMsgSend.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
+        typeMsgSend.setPreferredSize(new Dimension(130, 30));
+
+        userSelectionBox = new JComboBox<>();
+        userSelectionBox.setBackground(chatBgColor);
+        userSelectionBox.setForeground(textColor);
+        userSelectionBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        userSelectionBox.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
+        userSelectionBox.setPreferredSize(new Dimension(150, 30));
+        userSelectionBox.setVisible(false); 
+        
+        typeMsgSend.addActionListener(e -> {
+            String selected = (String) typeMsgSend.getSelectedItem();
+            if (selected.equals("Private")) {
+                
+                userSelectionBox.removeAllItems();
+                for (String user : chatClient.getUserOnline()) {
+                    if (!user.equals(chatClient.getUsername())) {
+                        userSelectionBox.addItem(user);
+                    }
+                }
+                userSelectionBox.setVisible(true);
+            } else {
+                userSelectionBox.setVisible(false);
+            }
+            topBottomPanel.revalidate();
+            topBottomPanel.repaint();
+        });
+
+        topBottomPanel.add(typeLabel);
+        topBottomPanel.add(typeMsgSend);
+        topBottomPanel.add(userSelectionBox);
+
+        // Panel لحقل الإدخال وزر الإرسال
+        JPanel inputPanel = new JPanel(new BorderLayout(10, 0));
+        inputPanel.setBackground(backgroundColor);
 
         messageField = new JTextField();
         messageField.setBackground(chatBgColor);
@@ -103,7 +155,7 @@ public class ChatView extends JFrame {
         ));
         messageField.addActionListener(e -> sendMessage());
 
-        sendButton = new JButton("Send");
+        sendButton = new JButton("Send ➤");
         sendButton.setBackground(primaryColor);
         sendButton.setForeground(Color.BLACK);
         sendButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
@@ -112,8 +164,11 @@ public class ChatView extends JFrame {
         sendButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         sendButton.addActionListener(e -> sendMessage());
 
-        bottomPanel.add(messageField, BorderLayout.CENTER);
-        bottomPanel.add(sendButton, BorderLayout.EAST);
+        inputPanel.add(messageField, BorderLayout.CENTER);
+        inputPanel.add(sendButton, BorderLayout.EAST);
+
+        bottomPanel.add(topBottomPanel, BorderLayout.NORTH);
+        bottomPanel.add(inputPanel, BorderLayout.CENTER);
 
         add(leftPanel, BorderLayout.WEST);
         add(centerPanel, BorderLayout.CENTER);
@@ -127,7 +182,7 @@ public class ChatView extends JFrame {
 
     public void appendMessage(String message) {
         chatArea.append(message + "\n");
-        
+
         chatArea.setCaretPosition(chatArea.getDocument().getLength());
     }
 
@@ -142,7 +197,25 @@ public class ChatView extends JFrame {
     private void sendMessage() {
         String message = messageField.getText().trim();
         if (!message.isEmpty()) {
-            chatClient.broadcastMessage(message);
+            String messageType = (String) typeMsgSend.getSelectedItem();
+
+            if (messageType.equals("Broadcast")) {
+                
+                chatClient.broadcastMessage(message);
+            } else if (messageType.equals("Private")) {
+                
+                String selectedUser = (String) userSelectionBox.getSelectedItem();
+                if (selectedUser != null && !selectedUser.isEmpty()) {
+                    chatClient.sendMessage(message, selectedUser);
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "Please select a user to send private message!",
+                            "No User Selected",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            }
+
             messageField.setText("");
             messageField.requestFocus();
         }
