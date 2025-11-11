@@ -1,9 +1,6 @@
 package src.client;
 
-import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.*;
 import javax.swing.*;
 
 public class LoginView extends JFrame {
@@ -11,7 +8,6 @@ public class LoginView extends JFrame {
     private JTextField usernameField;
     private JButton loginButton;
     private JLabel welcomeLabel;
-    private JLabel randomUserLabel;
     private JButton randomUserButton;
 
     public String getRandomUser() {
@@ -25,12 +21,22 @@ public class LoginView extends JFrame {
     }
 
     public LoginView() {
-        setTitle("Login");
+        setTitle("💬 Chat Login");
         setSize(500, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
+        
+        Color primaryColor = new Color(37, 211, 102);
+        Color backgroundColor = new Color(18, 18, 18);
+        Color chatBgColor = new Color(30, 30, 30);
+        Color textColor = Color.WHITE;
+
+        
+        getContentPane().setBackground(backgroundColor);
+
         JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(backgroundColor);
         GridBagConstraints gbc = new GridBagConstraints();
 
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -39,25 +45,46 @@ public class LoginView extends JFrame {
         gbc.gridwidth = 2;
         welcomeLabel = new JLabel("Hi, Friend! Please enter your name to join the chat.");
         welcomeLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        welcomeLabel.setForeground(textColor);
+        welcomeLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         panel.add(welcomeLabel, gbc);
 
         gbc.gridwidth = 1;
         gbc.gridx = 0;
         gbc.gridy = 1;
-        panel.add(new JLabel("Username:"), gbc);
+        JLabel userLabel = new JLabel("Username:");
+        userLabel.setForeground(textColor);
+        userLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        panel.add(userLabel, gbc);
 
         gbc.gridx = 1;
         usernameField = new JTextField(15);
+        usernameField.setBackground(chatBgColor);
+        usernameField.setForeground(textColor);
+        usernameField.setCaretColor(textColor);
+        usernameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        usernameField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(primaryColor, 1),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)
+        ));
         panel.add(usernameField, gbc);
 
-        
         gbc.gridy = 2;
         gbc.gridwidth = 1;
         gbc.anchor = GridBagConstraints.CENTER;
         gbc.insets = new Insets(20, 5, 10, 5);
 
         gbc.gridx = 0;
-        randomUserButton = new JButton("Generate Random Username");
+        randomUserButton = new JButton("Random");
+        randomUserButton.setBackground(chatBgColor);
+        randomUserButton.setForeground(textColor);
+        randomUserButton.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        randomUserButton.setFocusPainted(false);
+        randomUserButton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(primaryColor, 1),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)
+        ));
+        randomUserButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         panel.add(randomUserButton, gbc);
         randomUserButton.addActionListener(e -> {
             String randomUsername = getRandomUser();
@@ -65,7 +92,13 @@ public class LoginView extends JFrame {
         });
 
         gbc.gridx = 1;
-        loginButton = new JButton("Login for Chat");
+        loginButton = new JButton("Login ");
+        loginButton.setBackground(primaryColor);
+        loginButton.setForeground(Color.BLACK);
+        loginButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        loginButton.setFocusPainted(false);
+        loginButton.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
+        loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         panel.add(loginButton, gbc);
 
         add(panel, BorderLayout.CENTER);

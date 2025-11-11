@@ -76,6 +76,15 @@ public class ChatView extends JFrame {
         chatLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         chatLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
 
+        
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBackground(backgroundColor);
+        headerPanel.setBorder(new EmptyBorder(0, 0, 10, 0));
+
+       
+
+        headerPanel.add(chatLabel, BorderLayout.WEST);
+
         chatArea = new JTextArea();
         chatArea.setEditable(false);
         chatArea.setBackground(chatBgColor);
@@ -88,7 +97,7 @@ public class ChatView extends JFrame {
         JScrollPane chatScrollPane = new JScrollPane(chatArea);
         chatScrollPane.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
 
-        centerPanel.add(chatLabel, BorderLayout.NORTH);
+        centerPanel.add(headerPanel, BorderLayout.NORTH);
         centerPanel.add(chatScrollPane, BorderLayout.CENTER);
 
         JPanel bottomPanel = new JPanel(new BorderLayout(10, 5));
@@ -120,7 +129,6 @@ public class ChatView extends JFrame {
         userSelectionBox.setPreferredSize(new Dimension(150, 30));
         userSelectionBox.setVisible(false);
 
-        
         groupUsersPanel = new JPanel();
         groupUsersPanel.setLayout(new BoxLayout(groupUsersPanel, BoxLayout.Y_AXIS));
         groupUsersPanel.setBackground(chatBgColor);
@@ -144,7 +152,7 @@ public class ChatView extends JFrame {
                 userSelectionBox.setVisible(true);
                 groupUsersScrollPane.setVisible(false);
             } else if (selected.equals("Group")) {
-                
+
                 groupUsersPanel.removeAll();
                 for (String user : chatClient.getUserOnline()) {
                     if (!user.equals(chatClient.getUsername())) {
@@ -246,7 +254,6 @@ public class ChatView extends JFrame {
                     return;
                 }
             } else if (messageType.equals("Group")) {
-                // جمع المستخدمين المحددين من الـ checkboxes
                 java.util.List<String> selectedUsers = new java.util.ArrayList<>();
                 for (Component comp : groupUsersPanel.getComponents()) {
                     if (comp instanceof JCheckBox) {
@@ -261,7 +268,7 @@ public class ChatView extends JFrame {
                     String[] usersArray = selectedUsers.toArray(new String[selectedUsers.size()]);
                     chatClient.sendMessageUserSelection(message, usersArray);
 
-                    // عرض الرسالة في الدردشة
+                    
                     String recipients = String.join(", ", selectedUsers);
                     appendMessage("Me (to " + recipients + "): " + message);
                 } else {

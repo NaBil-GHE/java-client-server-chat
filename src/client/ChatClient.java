@@ -68,7 +68,7 @@ public class ChatClient {
             String message;
             try {
                 while ((message = in.readLine()) != null) {
-                    
+
                     if (message.startsWith("USERS:")) {
                         String usersStr = message.substring(6);
                         onlineUsers.clear();
@@ -78,14 +78,14 @@ public class ChatClient {
                                 onlineUsers.add(user.trim());
                             }
                         }
-                        
+
                         if (chatView != null) {
                             javax.swing.SwingUtilities.invokeLater(() -> {
                                 chatView.updateUserListDisplay();
                             });
                         }
                     } else {
-                        
+
                         if (chatView != null) {
                             final String msg = message.replace(" (to: all)", "");
                             javax.swing.SwingUtilities.invokeLater(() -> chatView.appendMessage(msg));
@@ -98,4 +98,8 @@ public class ChatClient {
             }
         }).start();
     }
+
+    
+    
+      
 }
