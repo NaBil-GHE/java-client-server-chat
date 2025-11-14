@@ -21,7 +21,7 @@ public class LoginView extends JFrame {
     }
 
     public LoginView() {
-        setTitle("💬 Chat Login");
+        setTitle("Chat Login");
         setSize(500, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
