@@ -7,7 +7,8 @@ import javax.swing.border.EmptyBorder;
 public class ChatView extends JFrame {
 
     private ChatClient chatClient;
-    private JTextArea chatArea;
+    private JPanel chatPanel;
+    private JScrollPane chatScrollPane;
     private JTextField messageField;
     private JButton sendButton;
     private JButton usersButton;
@@ -76,26 +77,22 @@ public class ChatView extends JFrame {
         chatLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         chatLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
 
-        
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(backgroundColor);
         headerPanel.setBorder(new EmptyBorder(0, 0, 10, 0));
 
-       
-
         headerPanel.add(chatLabel, BorderLayout.WEST);
 
-        chatArea = new JTextArea();
-        chatArea.setEditable(false);
-        chatArea.setBackground(chatBgColor);
-        chatArea.setForeground(textColor);
-        chatArea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        chatArea.setLineWrap(true);
-        chatArea.setWrapStyleWord(true);
-        chatArea.setBorder(new EmptyBorder(10, 10, 10, 10));
+        
+        chatPanel = new JPanel();
+        chatPanel.setLayout(new BoxLayout(chatPanel, BoxLayout.Y_AXIS));
+        chatPanel.setBackground(chatBgColor);
+        chatPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        JScrollPane chatScrollPane = new JScrollPane(chatArea);
+        chatScrollPane = new JScrollPane(chatPanel);
         chatScrollPane.setBorder(BorderFactory.createLineBorder(primaryColor, 1));
+        chatScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        chatScrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
         centerPanel.add(headerPanel, BorderLayout.NORTH);
         centerPanel.add(chatScrollPane, BorderLayout.CENTER);
@@ -220,9 +217,68 @@ public class ChatView extends JFrame {
     }
 
     public void appendMessage(String message) {
-        chatArea.append(message + "\n");
+        Color primaryColor = new Color(37, 211, 102);
+        Color chatBgColor = new Color(30, 30, 30);
+        Color myMessageColor = new Color(37, 211, 102);
+        Color otherMessageColor = new Color(50, 50, 50);
+        Color textColor = Color.WHITE;
+        Color myTextColor = Color.BLACK;
 
-        chatArea.setCaretPosition(chatArea.getDocument().getLength());
+        
+        boolean isMyMessage = message.startsWith("Me") || message.startsWith(chatClient.getUsername() + ":");
+
+        
+        JPanel messagePanel = new JPanel(new BorderLayout());
+        messagePanel.setBackground(chatBgColor);
+        messagePanel.setBorder(new EmptyBorder(3, 10, 3, 10));
+        messagePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
+
+        
+        JPanel bubble = new JPanel(new BorderLayout());
+        bubble.setBackground(isMyMessage ? myMessageColor : otherMessageColor);
+        bubble.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(isMyMessage ? primaryColor : new Color(70, 70, 70), isMyMessage ? 2 : 1),
+                new EmptyBorder(10, 15, 10, 15)
+        ));
+
+        
+        String displayMessage = message;
+        if (isMyMessage) {
+            displayMessage = message.replaceFirst("^Me \\(broadcast\\):\\s*", "");
+            displayMessage = displayMessage.replaceFirst("^Me:\\s*", "");
+        }
+
+        JTextArea msgText = new JTextArea(displayMessage);
+        msgText.setEditable(false);
+        msgText.setBackground(isMyMessage ? myMessageColor : otherMessageColor);
+        msgText.setForeground(isMyMessage ? myTextColor : textColor);
+        msgText.setFont(new Font("Segoe UI", isMyMessage ? Font.BOLD : Font.PLAIN, 14));
+        msgText.setLineWrap(true);
+        msgText.setWrapStyleWord(true);
+        msgText.setBorder(null);
+
+        bubble.add(msgText, BorderLayout.CENTER);
+
+        
+        int maxWidth = isMyMessage ? 400 : 500;
+        bubble.setMaximumSize(new Dimension(maxWidth, Integer.MAX_VALUE));
+
+        
+        JPanel alignPanel = new JPanel(new FlowLayout(isMyMessage ? FlowLayout.RIGHT : FlowLayout.LEFT, 0, 0));
+        alignPanel.setBackground(chatBgColor);
+        alignPanel.add(bubble);
+
+        messagePanel.add(alignPanel, BorderLayout.CENTER);
+
+        
+        chatPanel.add(messagePanel);
+        chatPanel.revalidate();
+
+        
+        SwingUtilities.invokeLater(() -> {
+            JScrollBar vertical = chatScrollPane.getVerticalScrollBar();
+            vertical.setValue(vertical.getMaximum());
+        });
     }
 
     public void updateUserListDisplay() {
@@ -268,7 +324,6 @@ public class ChatView extends JFrame {
                     String[] usersArray = selectedUsers.toArray(new String[selectedUsers.size()]);
                     chatClient.sendMessageUserSelection(message, usersArray);
 
-                    
                     String recipients = String.join(", ", selectedUsers);
                     appendMessage("Me (to " + recipients + "): " + message);
                 } else {
