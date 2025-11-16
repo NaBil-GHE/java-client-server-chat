@@ -83,7 +83,6 @@ public class ChatView extends JFrame {
 
         headerPanel.add(chatLabel, BorderLayout.WEST);
 
-        
         chatPanel = new JPanel();
         chatPanel.setLayout(new BoxLayout(chatPanel, BoxLayout.Y_AXIS));
         chatPanel.setBackground(chatBgColor);
@@ -224,16 +223,37 @@ public class ChatView extends JFrame {
         Color textColor = Color.WHITE;
         Color myTextColor = Color.BLACK;
 
-        
         boolean isMyMessage = message.startsWith("Me") || message.startsWith(chatClient.getUsername() + ":");
 
-        
         JPanel messagePanel = new JPanel(new BorderLayout());
         messagePanel.setBackground(chatBgColor);
         messagePanel.setBorder(new EmptyBorder(3, 10, 3, 10));
         messagePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
 
-        
+        String messageType = null;
+        String displayMessage = message;
+        if (isMyMessage) {
+            if (message.contains("(broadcast)")) {
+                messageType = "Broadcast";
+                displayMessage = displayMessage.replaceFirst("^Me \\(broadcast\\):\\s*", "");
+            } else if (message.matches("^Me:\\s*.+\\(to:\\s*.+\\)$")) {
+                int toIndex = message.indexOf("(to:");
+                String actualMessage = message.substring(3, toIndex).trim(); 
+                String recipient = message.substring(message.indexOf("(to:") + 4, message.lastIndexOf(")")).trim();
+                messageType = "Private → " + recipient;
+                displayMessage = actualMessage;
+            } else if (message.contains("(to ") && !message.contains("(to:")) {
+                String recipients = message.substring(message.indexOf("(to ") + 4, message.indexOf(")"));
+                messageType = "Group → " + recipients;
+                displayMessage = displayMessage.replaceFirst("^Me\\s*\\(to\\s+[^)]+\\):\\s*", "");
+            } else if (message.startsWith("Me:")) {
+                messageType = "Broadcast";
+                displayMessage = displayMessage.replaceFirst("^Me:\\s*", "");
+            } else {
+                displayMessage = displayMessage.replaceFirst("^" + chatClient.getUsername() + ":\\s*", "");
+            }
+        }
+
         JPanel bubble = new JPanel(new BorderLayout());
         bubble.setBackground(isMyMessage ? myMessageColor : otherMessageColor);
         bubble.setBorder(BorderFactory.createCompoundBorder(
@@ -241,11 +261,12 @@ public class ChatView extends JFrame {
                 new EmptyBorder(10, 15, 10, 15)
         ));
 
-        
-        String displayMessage = message;
-        if (isMyMessage) {
-            displayMessage = message.replaceFirst("^Me \\(broadcast\\):\\s*", "");
-            displayMessage = displayMessage.replaceFirst("^Me:\\s*", "");
+        if (messageType != null) {
+            JLabel typeLabel = new JLabel(messageType);
+            typeLabel.setForeground(new Color(0, 0, 0, 180));
+            typeLabel.setFont(new Font("Segoe UI", Font.BOLD, 11));
+            typeLabel.setBorder(new EmptyBorder(0, 0, 5, 0));
+            bubble.add(typeLabel, BorderLayout.NORTH);
         }
 
         JTextArea msgText = new JTextArea(displayMessage);
@@ -259,22 +280,18 @@ public class ChatView extends JFrame {
 
         bubble.add(msgText, BorderLayout.CENTER);
 
-        
         int maxWidth = isMyMessage ? 400 : 500;
         bubble.setMaximumSize(new Dimension(maxWidth, Integer.MAX_VALUE));
 
-        
         JPanel alignPanel = new JPanel(new FlowLayout(isMyMessage ? FlowLayout.RIGHT : FlowLayout.LEFT, 0, 0));
         alignPanel.setBackground(chatBgColor);
         alignPanel.add(bubble);
 
         messagePanel.add(alignPanel, BorderLayout.CENTER);
 
-        
         chatPanel.add(messagePanel);
         chatPanel.revalidate();
 
-        
         SwingUtilities.invokeLater(() -> {
             JScrollBar vertical = chatScrollPane.getVerticalScrollBar();
             vertical.setValue(vertical.getMaximum());
