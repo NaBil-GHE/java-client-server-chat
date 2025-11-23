@@ -40,7 +40,7 @@ public class ChatView extends JFrame {
         leftPanel.setBorder(new EmptyBorder(10, 10, 10, 5));
         leftPanel.setPreferredSize(new Dimension(200, 0));
 
-        JLabel usersLabel = new JLabel("👥 Online Users");
+        JLabel usersLabel = new JLabel("Online Users");
         usersLabel.setForeground(primaryColor);
         usersLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         usersLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
