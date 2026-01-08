@@ -118,6 +118,17 @@ public class ClientHandler extends Thread {
         }
     }
 
+    public boolean checkUsrFound(String usrName) {
+        synchronized (this.client) {
+            for (ClientHandler clientHandler : this.client) {
+                if (clientHandler.username.equals(usrName)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void closeConnection() {
         try {
             System.out.println(username + " left the chat!");

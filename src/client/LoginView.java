@@ -116,6 +116,9 @@ public class LoginView extends JFrame {
             try {
                 ChatClient client = new ChatClient("localhost", 8765, username);
                 ChatView chatView = new ChatView(client);
+
+
+
                 chatView.setVisible(true);
                 client.receiveMessages();
                 this.dispose();
